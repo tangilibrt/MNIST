@@ -33,20 +33,21 @@ def boite_englobante(img):
     return int(lignes.min()), int(lignes.max()) + 1, int(colonnes.min()), int(colonnes.max()) + 1
 
 
-def carre(img, boite):
-    r0,r1,c0,c1 = boite
-    if r1-r0 < c1-c0:
-        taille_cote_long = c1-c0
-        new_carre = np.zeros((taille_cote_long,taille_cote_long))
-        new_carre[(taille_cote_long-(r1-r0))//2:taille_cote_long-((taille_cote_long-(r1-r0))//2), 0:taille_cote_long] = img[r0:r1, c0:c1]
-        return new_carre
-    elif r1-r0 > c1-c0:
-        taille_cote_long = r1 - r0
-        new_carre = np.zeros((taille_cote_long, taille_cote_long))
-        new_carre[ 0:taille_cote_long, (taille_cote_long-(c1-c0))//2:taille_cote_long-((taille_cote_long-(c1-c0))//2)] = img[r0:r1, c0:c1]
-        return new_carre
-    else:
-        return img[r0:r1,c0:c1]
+def carre(img: np.ndarray, boite):
+    """
+    img : tableau (H, W) · boite : (r0, r1, c0, c1), fins exclues
+    -> tableau n × n (n = plus grand côté de la boîte), dessin centré, proportions gardées
+    """
+    r0, r1, c0, c1 = boite
+    dessin = img[r0:r1, c0:c1]
+    h, w = dessin.shape
+    n = max(h, w)
+
+    resultat = np.zeros((n, n), dtype=img.dtype)
+    dr = (n - h) // 2
+    dc = (n - w) // 2
+    resultat[dr:dr + h, dc:dc + w] = dessin      # fin = début + longueur
+    return resultat
 
 
 def reduire(carre, taille=20):
@@ -82,6 +83,8 @@ def centrer_masse(img):
 
 def preparer(img):
     boite = boite_englobante(img)
+    if boite is None:
+        return None
     img = carre(img, boite)
     img = reduire(img, taille=20)
     img = placer(img, taille=28)
